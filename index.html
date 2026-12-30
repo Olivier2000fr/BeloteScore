@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111827">
+<meta name="description" content="Suivi des scores à la belote — Nous contre Eux, objectif 1001 ou 1501.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Belote Score">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a7f4b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='white' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a7f4b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='white' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Belote Score","short_name":"Belote","start_url":".","display":"standalone","background_color":"%23f6f7f9","theme_color":"%231a7f4b","orientation":"portrait","icons":[]}'>
+<title>Belote Score</title>
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --surface2:#eef1f4; --text:#17202a; --muted:#667085;
+  --border:#d9dee6; --primary:#1a7f4b; --primary-dark:#12663c; --nous:#1a7f4b; --eux:#c0392b;
+  --nous-bg:#e6f4ec; --eux-bg:#fdecea; --accent:#b8860b; --danger:#c0392b; --warn:#8a6d00;
+  --warn-bg:#fff4cc; --radius:14px; --shadow:0 2px 10px rgba(0,0,0,.07);
+}
+[data-theme="dark"]{
+  --bg:#111827; --surface:#1e293b; --surface2:#263449; --text:#f1f5f9; --muted:#94a3b8;
+  --border:#334155; --primary:#22a862; --primary-dark:#1a7f4b; --nous:#34d399; --eux:#f87171;
+  --nous-bg:#123527; --eux-bg:#3d1d1d; --warn:#fbbf24; --warn-bg:#3a2f0a; --danger:#f87171;
+  --shadow:0 2px 10px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: dark){
+  [data-theme="auto"]{
+    --bg:#111827; --surface:#1e293b; --surface2:#263449; --text:#f1f5f9; --muted:#94a3b8;
+    --border:#334155; --primary:#22a862; --primary-dark:#1a7f4b; --nous:#34d399; --eux:#f87171;
+    --nous-bg:#123527; --eux-bg:#3d1d1d; --warn:#fbbf24; --warn-bg:#3a2f0a; --danger:#f87171;
+    --shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.45; padding-bottom:32px}
+.wrap{max-width:560px; margin:0 auto; padding:16px 14px 8px}
+header.app{display:flex; align-items:center; justify-content:space-between; gap:10px}
+h1{font-size:1.45rem; margin:0; letter-spacing:-.02em}
+h1 span{color:var(--primary)}
+.sub{color:var(--muted); font-size:.9rem; margin-top:2px}
+.objective-row{display:flex; align-items:center; gap:8px; margin-top:4px; font-size:.9rem; font-weight:600}
+.objective-row select{padding:8px 10px; font-size:.95rem; font-weight:700; border:1.5px solid var(--border);
+  border-radius:10px; background:var(--surface); color:var(--text); min-height:40px; cursor:pointer}
+.icon-btn{flex:0 0 auto; border:1px solid var(--border); background:var(--surface); color:var(--text);
+  border-radius:999px; width:44px; height:44px; font-size:1.25rem; cursor:pointer; box-shadow:var(--shadow)}
+.icon-btn:active{transform:scale(.96)}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:16px; margin-top:14px}
+h2{font-size:1.05rem; margin:0 0 12px}
+h3{font-size:.95rem; margin:0}
+.scoreboard{display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center}
+.team{text-align:center; padding:12px 8px; border-radius:12px; border:1px solid var(--border)}
+.team.nous{background:var(--nous-bg)} .team.eux{background:var(--eux-bg)}
+.team .name{font-weight:700; font-size:1.05rem}
+.team .score{font-size:2rem; font-weight:800; line-height:1.15}
+.team .meta{font-size:.78rem; color:var(--muted)}
+.vs{font-weight:700; color:var(--muted); text-align:center}
+.progress{height:8px; background:var(--surface2); border-radius:999px; overflow:hidden; margin-top:8px}
+.progress i{display:block; height:100%; background:var(--primary); border-radius:999px; transition:width .3s}
+.team.eux .progress i{background:var(--eux)}
+.pending{margin-top:12px; background:var(--warn-bg); color:var(--warn); border:1px solid var(--border);
+  border-radius:10px; padding:9px 12px; font-size:.9rem; font-weight:600}
+.pending[hidden]{display:none}
+.banner{margin-top:14px; border-radius:var(--radius); padding:16px; text-align:center; font-weight:700}
+.banner.win{background:var(--nous-bg); border:1px solid var(--primary)}
+.banner[hidden]{display:none}
+.banner small{display:block; font-weight:400; color:var(--muted); margin-top:4px}
+label{display:block; font-weight:600; font-size:.92rem; margin-bottom:6px}
+.hint{color:var(--muted); font-size:.85rem; margin-top:6px}
+fieldset{border:1px solid var(--border); border-radius:12px; padding:12px; margin:0 0 14px}
+legend{font-weight:700; padding:0 6px}
+.segmented{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.seg-btn{border:1.5px solid var(--border); background:var(--surface); color:var(--text); border-radius:10px;
+  padding:12px; font-size:1rem; font-weight:700; cursor:pointer; min-height:48px}
+.seg-btn[aria-pressed="true"]{border-color:currentColor}
+.seg-btn.nous[aria-pressed="true"]{background:var(--nous-bg); color:var(--nous)}
+.seg-btn.eux[aria-pressed="true"]{background:var(--eux-bg); color:var(--eux)}
+.seg-btn:active{transform:scale(.98)}
+.points-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.points-grid label{font-size:.85rem}
+input[type="number"]{width:100%; padding:12px; font-size:1.25rem; font-weight:700; text-align:center;
+  border:1.5px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); min-height:52px}
+input[type="number"]:focus, input[type="text"]:focus{outline:2px solid var(--primary); outline-offset:1px}
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+input[type="number"]{-moz-appearance:textfield; appearance:textfield}
+.row-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px}
+.btn{border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:10px;
+  padding:12px; font-size:.95rem; font-weight:700; cursor:pointer; min-height:48px}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+.btn.primary{background:var(--primary); color:#fff; border-color:var(--primary)}
+.btn.primary:active{background:var(--primary-dark)}
+.btn.danger{border-color:var(--danger); color:var(--danger)}
+.btn.block{width:100%; margin-top:10px}
+.announce{width:100%; border-collapse:collapse; font-size:.92rem}
+.announce th, .announce td{padding:7px 4px; text-align:center; border-bottom:1px solid var(--border); vertical-align:middle}
+.announce th:first-child, .announce td:first-child{text-align:left}
+.announce tr:last-child td{border-bottom:0}
+.announce .pts{color:var(--muted); font-weight:600; white-space:nowrap}
+.announce .col-nous{color:var(--nous); font-weight:700}
+.announce .col-eux{color:var(--eux); font-weight:700}
+.toggle{border:1.5px solid var(--border); background:var(--surface); color:var(--text); border-radius:999px;
+  padding:8px 14px; font-weight:700; cursor:pointer; min-width:64px; min-height:44px}
+.toggle[aria-pressed="true"]{background:var(--primary); color:#fff; border-color:var(--primary)}
+.toggle:active{transform:scale(.96)}
+.stepper{display:inline-flex; align-items:center; gap:2px}
+.stepper button{width:36px; height:44px; font-size:1.2rem; border:1px solid var(--border); background:var(--surface2);
+  color:var(--text); border-radius:8px; cursor:pointer}
+.stepper input{width:56px; min-height:44px; padding:6px; font-size:1.05rem}
+.annonce-totals{display:flex; gap:10px; margin-top:12px}
+.annonce-totals div{flex:1; text-align:center; background:var(--surface2); border-radius:10px; padding:9px}
+.annonce-totals strong{display:block; font-size:1.2rem}
+.error{background:var(--eux-bg); color:var(--danger); border:1px solid var(--border); border-radius:10px;
+  padding:10px 12px; margin-top:10px; font-size:.9rem; font-weight:600}
+.error[hidden]{display:none}
+.toolbar{display:flex; flex-direction:column; gap:8px}
+.history-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
+.history-item{border:1px solid var(--border); border-radius:12px; padding:12px; background:var(--surface)}
+.history-item .top{display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700}
+.history-item .detail{color:var(--muted); font-size:.87rem; margin-top:5px}
+.history-item .detail b{color:var(--text)}
+.badges{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.badge{font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.03em;
+  padding:4px 8px; border-radius:999px; border:1px solid var(--border); background:var(--surface2)}
+.badge.dans{background:var(--eux-bg); color:var(--danger)}
+.badge.egale{background:var(--warn-bg); color:var(--warn)}
+.badge.capot{background:var(--nous-bg); color:var(--nous)}
+.empty{color:var(--muted); text-align:center; padding:14px 0; font-size:.92rem}
+footer{text-align:center; color:var(--muted); font-size:.8rem; margin-top:18px; padding:0 10px}
+dialog{border:1px solid var(--border); border-radius:var(--radius); padding:20px; max-width:min(92vw,420px);
+  width:100%; background:var(--surface); color:var(--text); box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin-bottom:8px}
+dialog .choices{display:grid; gap:8px; margin:14px 0}
+dialog label.choice{display:flex; align-items:center; gap:10px; border:1px solid var(--border);
+  border-radius:10px; padding:12px; cursor:pointer; font-weight:700}
+dialog label.choice:has(input:checked){border-color:var(--primary); background:var(--surface2)}
+dialog input[type="radio"]{width:20px; height:20px; accent-color:var(--primary)}
+.dialog-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px}
+@media (max-width:380px){
+  .team .score{font-size:1.6rem}
+  .announce{font-size:.85rem}
+  .toggle{min-width:54px; padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <div>
+      <h1>Belote <span>Score</span></h1>
+      <div class="objective-row">
+        <label for="objectiveSelect">Objectif :</label>
+        <select id="objectiveSelect" aria-label="Objectif de la partie">
+          <option value="1001">1001 points</option>
+          <option value="1501">1501 points</option>
+        </select>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Changer de thème" title="Thème clair / sombre">🌙</button>
+  </header>
+
+  <!-- Scoreboard -->
+  <section class="card" aria-label="Score">
+    <div class="scoreboard">
+      <div class="team nous">
+        <div class="name">Nous</div>
+        <div class="score" id="scoreNous">0</div>
+        <div class="progress"><i id="barNous" style="width:0%"></i></div>
+        <div class="meta" id="metaNous">0 % de l’objectif</div>
+      </div>
+      <div class="vs">vs</div>
+      <div class="team eux">
+        <div class="name">Eux</div>
+        <div class="score" id="scoreEux">0</div>
+        <div class="progress"><i id="barEux" style="width:0%"></i></div>
+        <div class="meta" id="metaEux">0 % de l’objectif</div>
+      </div>
+    </div>
+    <div class="pending" id="pendingBanner" hidden></div>
+  </section>
+
+  <div class="banner" id="winnerBanner" hidden></div>
+
+  <!-- Entry form -->
+  <form class="card" id="dealForm" novalidate>
+    <h2>Nouvelle donne</h2>
+
+    <fieldset>
+      <legend>Qui a distribué ? <span aria-hidden="true">*</span></legend>
+      <div class="segmented" role="group" aria-label="Distributeur">
+        <button type="button" class="seg-btn nous" id="dealerNous" aria-pressed="false">Nous</button>
+        <button type="button" class="seg-btn eux" id="dealerEux" aria-pressed="false">Eux</button>
+      </div>
+      <p class="hint">Obligatoire — une seule équipe.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Points des plis (sur 162)</legend>
+      <div class="points-grid">
+        <div><label for="pointsNous">Nous</label><input type="number" id="pointsNous" inputmode="numeric" min="0" max="252" placeholder="—" autocomplete="off"></div>
+        <div><label for="pointsEux">Eux</label><input type="number" id="pointsEux" inputmode="numeric" min="0" max="252" placeholder="—" autocomplete="off"></div>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn" id="capotNous">Capot Nous<br><small>252 / 0</small></button>
+        <button type="button" class="btn" id="capotEux">Capot Eux<br><small>0 / 252</small></button>
+      </div>
+      <p class="hint">Saisir les points d’une équipe remplit automatiquement l’autre (162 − saisie).</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Annonces</legend>
+      <table class="announce" aria-label="Annonces par équipe">
+        <thead><tr><th>Annonce</th><th class="col-nous">Nous</th><th class="col-eux">Eux</th></tr></thead>
+        <tbody id="announceBody"><!-- généré par JS --></tbody>
+      </table>
+      <div class="annonce-totals">
+        <div><span>Annonces Nous</span><strong id="totalAnnNous">0</strong></div>
+        <div><span>Annonces Eux</span><strong id="totalAnnEux">0</strong></div>
+      </div>
+      <p class="hint">Belote, carré de 9 et carré de valets : une seule équipe peut les cocher. Les nombres peuvent être saisis des deux côtés.</p>
+    </fieldset>
+
+    <div class="error" id="formError" hidden role="alert"></div>
+    <button class="btn primary block" type="submit" id="submitBtn">Ajouter la donne</button>
+  </form>
+
+  <!-- Actions -->
+  <section class="card">
+    <h2>Partie</h2>
+    <div class="toolbar">
+      <button class="btn" id="undoBtn" type="button">↩ Annuler la dernière donne</button>
+      <button class="btn danger" id="newGameBtn" type="button">🆕 Nouvelle partie</button>
+    </div>
+    <p class="hint">La partie est conservée sur cet appareil. L’objectif (1001 ou 1501) se choisit dans la liste en haut de page, à tout moment. « Nouvelle partie » demande une confirmation et efface l’historique.</p>
+  </section>
+
+  <!-- History -->
+  <section class="card">
+    <h2>Historique des donnes <span id="historyCount" style="color:var(--muted);font-weight:400"></span></h2>
+    <ol class="history-list" id="historyList" reversed></ol>
+    <p class="empty" id="historyEmpty">Aucune donne pour le moment.</p>
+  </section>
+
+  <footer>Belote Score — fichier unique HTML + JavaScript. Fonctionne hors ligne une fois chargé, sur iPhone, Mac et PC. Pour le packager : ouvrir ce fichier, puis utiliser le navigateur (Partager → Ajouter à l’écran d’accueil) ou un outil d’emballage web (Capacitor, Tauri, PWABuilder…).</footer>
+</div>
+
+<!-- New game dialog -->
+<dialog id="newGameDialog" aria-labelledby="newGameTitle">
+  <h2 id="newGameTitle">Nouvelle partie ?</h2>
+  <p style="margin:0">L’historique actuel sera effacé. Choisir l’objectif :</p>
+  <div class="choices">
+    <label class="choice"><input type="radio" name="objective" value="1001" checked> 1001 points</label>
+    <label class="choice"><input type="radio" name="objective" value="1501"> 1501 points</label>
+  </div>
+  <div class="dialog-actions">
+    <button class="btn" type="button" id="cancelNewGame">Annuler</button>
+    <button class="btn primary" type="button" id="confirmNewGame">Commencer</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const STORAGE_KEY = "beloteScore.v1";
+const THEME_KEY = "beloteScore.theme.v1";
+const ANNUNCES = [
+  { key:"belote",      label:"Belote",                       points:20,  type:"bool" },
+  { key:"tierces",     label:"Tierce",                       points:20,  type:"count" },
+  { key:"cinquantes",  label:"Cinquante",                    points:50,  type:"count" },
+  { key:"cents",       label:"Cent",                         points:100, type:"count" },
+  { key:"carres100",   label:"Carré de 10, Dame, Roi ou As", points:100, type:"count" },
+  { key:"carre9",      label:"Carré de 9",                   points:150, type:"bool" },
+  { key:"carreValets", label:"Carré de valets",              points:200, type:"bool" },
+];
+const TEAMS = ["nous", "eux"];
+const teamName = t => t === "nous" ? "Nous" : "Eux";
+const otherTeam = t => t === "nous" ? "eux" : "nous";
+
+let state = loadState(); // { objective, deals: [] }
+let dealer = null;       // "nous" | "eux" | null
+let form = emptyForm();  // { points:{nous:"",eux:""}, annonces:{nous:{...}, eux:{...}} }
+
+function emptyAnnonces() {
+  const o = {};
+  for (const a of ANNUNCES) o[a.key] = a.type === "bool" ? false : 0;
+  return o;
+}
+function emptyForm() {
+  return { points: { nous:"", eux:"" }, annonces: { nous: emptyAnnonces(), eux: emptyAnnonces() } };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if ((p.objective === 1001 || p.objective === 1501) && Array.isArray(p.deals)) return p;
+    }
+  } catch(e) {}
+  return { objective: 1001, deals: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+/* ---------- Thème ---------- */
+function applyTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  const dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = saved || "auto";
+  document.getElementById("themeBtn").textContent = dark ? "☀️" : "🌙";
+  document.getElementById("themeBtn").setAttribute("aria-label", dark ? "Passer au thème clair" : "Passer au thème sombre");
+}
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const current = document.documentElement.dataset.theme;
+  const isDark = current === "dark" || (current === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  localStorage.setItem(THEME_KEY, isDark ? "light" : "dark");
+  applyTheme();
+});
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
+
+/* ---------- Annonces ---------- */
+const announceBody = document.getElementById("announceBody");
+for (const def of ANNUNCES) {
+  const tr = document.createElement("tr");
+  const label = document.createElement("td");
+  label.innerHTML = `${def.label} <span class="pts">(${def.points})</span>`;
+  tr.appendChild(label);
+  for (const team of TEAMS) {
+    const td = document.createElement("td");
+    if (def.type === "bool") {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "toggle"; b.textContent = "Non";
+      b.setAttribute("aria-pressed", "false"); b.dataset.team = team; b.dataset.key = def.key;
+      b.addEventListener("click", () => {
+        const on = form.annonces[team][def.key] === true;
+        form.annonces[team][def.key] = !on;
+        if (!on) form.annonces[otherTeam(team)][def.key] = false; // exclusif
+        renderAnnonces();
+      });
+      td.appendChild(b);
+    } else {
+      const wrap = document.createElement("span"); wrap.className = "stepper";
+      const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label", `Diminuer ${def.label} ${teamName(team)}`);
+      const input = document.createElement("input");
+      input.type = "number"; input.inputmode = "numeric"; input.min = "0"; input.max = "20"; input.value = "0";
+      input.dataset.team = team; input.dataset.key = def.key; input.setAttribute("aria-label", `${def.label} ${teamName(team)}`);
+      const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", `Augmenter ${def.label} ${teamName(team)}`);
+      const set = v => { form.annonces[team][def.key] = Math.max(0, Math.min(20, parseInt(v,10) || 0)); input.value = form.annonces[team][def.key]; updateAnnonceTotals(); };
+      minus.addEventListener("click", () => set(form.annonces[team][def.key] - 1));
+      plus.addEventListener("click", () => set(form.annonces[team][def.key] + 1));
+      input.addEventListener("change", () => set(input.value));
+      wrap.append(minus, input, plus); td.appendChild(wrap);
+    }
+    tr.appendChild(td);
+  }
+  announceBody.appendChild(tr);
+}
+
+function renderAnnonces() {
+  announceBody.querySelectorAll(".toggle").forEach(b => {
+    const on = !!form.annonces[b.dataset.team][b.dataset.key];
+    b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Oui" : "Non";
+  });
+  announceBody.querySelectorAll('input[type="number"]').forEach(inp => {
+    inp.value = form.annonces[inp.dataset.team][inp.dataset.key];
+  });
+  updateAnnonceTotals();
+}
+function annoncePoints(team) {
+  return ANNUNCES.reduce((sum, a) => sum + (a.type === "bool"
+    ? (form.annonces[team][a.key] ? a.points : 0)
+    : (form.annonces[team][a.key] || 0) * a.points), 0);
+}
+function updateAnnonceTotals() {
+  document.getElementById("totalAnnNous").textContent = annoncePoints("nous");
+  document.getElementById("totalAnnEux").textContent = annoncePoints("eux");
+}
+
+/* ---------- Distributeur & points ---------- */
+function setDealer(team) {
+  dealer = team;
+  document.getElementById("dealerNous").setAttribute("aria-pressed", String(team === "nous"));
+  document.getElementById("dealerEux").setAttribute("aria-pressed", String(team === "eux"));
+  hideError();
+}
+document.getElementById("dealerNous").addEventListener("click", () => setDealer("nous"));
+document.getElementById("dealerEux").addEventListener("click", () => setDealer("eux"));
+
+const ptsNous = document.getElementById("pointsNous");
+const ptsEux = document.getElementById("pointsEux");
+function syncPoints(changed) {
+  const other = changed === ptsNous ? ptsEux : ptsNous;
+  const raw = changed.value.trim();
+  if (raw === "") { other.value = ""; return; }
+  const v = parseInt(raw, 10);
+  if (Number.isNaN(v) || v < 0) { other.value = ""; return; }
+  if (v === 252) { other.value = "0"; return; }          // capot
+  if (v <= 162) { other.value = String(162 - v); } else { other.value = ""; }
+  hideError();
+}
+ptsNous.addEventListener("input", () => syncPoints(ptsNous));
+ptsEux.addEventListener("input", () => syncPoints(ptsEux));
+document.getElementById("capotNous").addEventListener("click", () => { ptsNous.value = "252"; ptsEux.value = "0"; hideError(); });
+document.getElementById("capotEux").addEventListener("click", () => { ptsEux.value = "252"; ptsNous.value = "0"; hideError(); });
+
+function showError(msg) { const el = document.getElementById("formError"); el.textContent = msg; el.hidden = false; }
+function hideError() { document.getElementById("formError").hidden = true; }
+
+/* ---------- Calcul d’une donne ---------- */
+function dealAnnonceTotal(deal, team) {
+  return ANNUNCES.reduce((s, a) => s + (a.type === "bool"
+    ? (deal.annonces[team][a.key] ? a.points : 0)
+    : (deal.annonces[team][a.key] || 0) * a.points), 0);
+}
+function beloteOf(deal, team) { return deal.annonces[team].belote ? 20 : 0; }
+
+function compute(deals, objective) {
+  let scores = { nous: 0, eux: 0 };
+  let pending = 0;
+  const results = [];
+  for (const deal of deals) {
+    const d = deal.dealer, nd = otherTeam(d);
+    const annD = dealAnnonceTotal(deal, d), annNd = dealAnnonceTotal(deal, nd);
+    const totalD = deal.points[d] + annD, totalNd = deal.points[nd] + annNd;
+    const isCapot = (deal.points.nous === 252 || deal.points.eux === 252);
+    const earned = {}; let type, note = null, pendingAwarded = 0;
+    if (totalD < totalNd) {                       // DEDANS
+      type = "dans";
+      earned[d] = beloteOf(deal, d);
+      const base = (deal.points[nd] === 252) ? 252 : 162;
+      earned[nd] = base + annNd + (annD - beloteOf(deal, d));
+      if (pending > 0) { earned[nd] += pending; pendingAwarded = pending; pending = 0; }
+      note = `Dedans — ${teamName(nd)} remporte les annonces du distributeur (hors belote).`;
+    } else if (totalD === totalNd) {              // ÉGALITÉ PARFAITE
+      type = "egale";
+      earned[nd] = deal.points[nd] + annNd;
+      earned[d] = beloteOf(deal, d);
+      pending += deal.points[d] + (annD - beloteOf(deal, d));
+      note = `Égalité parfaite — ${deal.points[d] + (annD - beloteOf(deal, d))} point(s) du distributeur en suspens.`;
+    } else {                                      // DONNE NORMALE
+      type = "normal";
+      earned[d] = deal.points[d] + annD;
+      earned[nd] = deal.points[nd] + annNd;
+      if (pending > 0) {
+        const winner = totalD > totalNd ? d : nd;
+        earned[winner] += pending; pendingAwarded = pending; pending = 0;
+      }
+    }
+    scores.nous += earned.nous; scores.eux += earned.eux;
+    results.push({ deal, type, earned, note, pendingAwarded, pendingAfter: pending, isCapot });
+  }
+  let finished = false, winner = null;
+  const above = TEAMS.filter(t => scores[t] >= objective);
+  if (above.length === 1) { finished = true; winner = above[0]; }
+  else if (above.length === 2 && scores.nous !== scores.eux) {
+    finished = true; winner = scores.nous > scores.eux ? "nous" : "eux";
+  }
+  return { scores, pending, results, finished, winner };
+}
+
+/* ---------- Affichage ---------- */
+function render() {
+  const { scores, pending, results, finished, winner } = compute(state.deals, state.objective);
+  document.getElementById("objectiveSelect").value = String(state.objective);
+  document.getElementById("scoreNous").textContent = scores.nous;
+  document.getElementById("scoreEux").textContent = scores.eux;
+  document.getElementById("barNous").style.width = Math.min(100, scores.nous / state.objective * 100) + "%";
+  document.getElementById("barEux").style.width = Math.min(100, scores.eux / state.objective * 100) + "%";
+  document.getElementById("metaNous").textContent = `${Math.floor(scores.nous / state.objective * 100)} % de l’objectif`;
+  document.getElementById("metaEux").textContent = `${Math.floor(scores.eux / state.objective * 100)} % de l’objectif`;
+  const pb = document.getElementById("pendingBanner");
+  pb.hidden = pending <= 0;
+  if (pending > 0) pb.textContent = `⏳ ${pending} point(s) en suspens — le vainqueur de la prochaine donne les remportera.`;
+
+  const banner = document.getElementById("winnerBanner");
+  banner.hidden = !finished;
+  if (finished) {
+    banner.innerHTML = `🏆 ${teamName(winner)} remporte la partie !<small>${scores.nous} — ${scores.eux} · Objectif : ${state.objective}</small>`;
+  }
+  document.getElementById("submitBtn").disabled = finished;
+  document.getElementById("undoBtn").disabled = state.deals.length === 0;
+
+  const list = document.getElementById("historyList");
+  list.innerHTML = "";
+  document.getElementById("historyCount").textContent = state.deals.length ? `(${state.deals.length})` : "";
+  document.getElementById("historyEmpty").hidden = state.deals.length > 0;
+  results.slice().reverse().forEach((r, idx) => {
+    const num = state.deals.length - idx;
+    const d = r.deal;
+    const li = document.createElement("li"); li.className = "history-item";
+    const ann = TEAMS.map(t => `${teamName(t)} : ${dealAnnonceTotal(d, t)}`).join(" · ");
+    const badges = [];
+    if (r.isCapot) badges.push(`<span class="badge capot">Capot ${teamName(d.points.nous === 252 ? "nous" : "eux")}</span>`);
+    if (r.type === "dans") badges.push(`<span class="badge dans">Dedans</span>`);
+    if (r.type === "egale") badges.push(`<span class="badge egale">Égalité — en suspens</span>`);
+    if (r.pendingAwarded > 0) badges.push(`<span class="badge">+${r.pendingAwarded} suspens</span>`);
+    li.innerHTML = `<div class="top"><span>Donne ${num} — ${teamName(d.dealer)} distribue</span><span>+${r.earned.nous} / +${r.earned.eux}</span></div>
+      <div class="detail">Plis : <b>${d.points.nous} – ${d.points.eux}</b> · Annonces : ${ann}${r.note ? `<br>${r.note}` : ""}</div>
+      ${badges.length ? `<div class="badges">${badges.join("")}</div>` : ""}`;
+    list.appendChild(li);
+  });
+}
+
+/* ---------- Objectif ---------- */
+document.getElementById("objectiveSelect").addEventListener("change", e => {
+  const value = parseInt(e.target.value, 10);
+  if (value !== 1001 && value !== 1501) return;
+  state.objective = value;
+  saveState();
+  render();
+});
+
+/* ---------- Soumission ---------- */
+document.getElementById("dealForm").addEventListener("submit", e => {
+  e.preventDefault(); hideError();
+  if (!dealer) return showError("Indiquez qui a distribué (Nous ou Eux).");
+  const pn = parseInt(ptsNous.value, 10), pe = parseInt(ptsEux.value, 10);
+  if (ptsNous.value.trim() === "" || ptsEux.value.trim() === "" || Number.isNaN(pn) || Number.isNaN(pe))
+    return showError("Saisissez les points des deux équipes.");
+  if (pn < 0 || pe < 0) return showError("Les points ne peuvent pas être négatifs.");
+  const isCapot = (pn === 252 && pe === 0) || (pe === 252 && pn === 0);
+  if (!isCapot && (pn > 162 || pe > 162)) return showError("Les points doivent être compris entre 0 et 162 (ou capot 252 / 0).");
+  if (!isCapot && pn + pe !== 162) return showError(`Les points doivent totaliser 162 (actuellement ${pn + pe}).`);
+  state.deals.push({ dealer, points: { nous: pn, eux: pe }, annonces: JSON.parse(JSON.stringify(form.annonces)) });
+  saveState(); resetForm(); render();
+  document.getElementById("dealForm").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+function resetForm() {
+  dealer = null; form = emptyForm();
+  document.getElementById("dealerNous").setAttribute("aria-pressed", "false");
+  document.getElementById("dealerEux").setAttribute("aria-pressed", "false");
+  ptsNous.value = ""; ptsEux.value = ""; renderAnnonces(); hideError();
+}
+
+/* ---------- Annuler / Nouvelle partie ---------- */
+document.getElementById("undoBtn").addEventListener("click", () => {
+  if (!state.deals.length) return;
+  state.deals.pop(); saveState(); render();
+});
+const dialog = document.getElementById("newGameDialog");
+document.getElementById("newGameBtn").addEventListener("click", () => {
+  const msg = state.deals.length
+    ? "Effacer toute la partie en cours et commencer une nouvelle partie ?"
+    : "Aucune donne n’a encore été jouée. Commencer une nouvelle partie ?";
+  if (!window.confirm(msg)) return;
+  const current = document.querySelector(`input[name="objective"][value="${state.objective}"]`);
+  if (current) current.checked = true;
+  dialog.showModal();
+});
+document.getElementById("cancelNewGame").addEventListener("click", () => dialog.close());
+document.getElementById("confirmNewGame").addEventListener("click", () => {
+  state = { objective: parseInt(document.querySelector('input[name="objective"]:checked').value, 10), deals: [] };
+  saveState(); resetForm(); dialog.close(); render();
+});
+dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+
+applyTheme(); renderAnnonces(); render();
+</script>
+</body>
+</html>
