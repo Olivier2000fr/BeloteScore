@@ -47,6 +47,7 @@ h1 span{color:var(--primary)}
 .objective-row{display:flex; align-items:center; gap:8px; margin-top:4px; font-size:.9rem; font-weight:600}
 .objective-row select{padding:8px 10px; font-size:.95rem; font-weight:700; border:1.5px solid var(--border);
   border-radius:10px; background:var(--surface); color:var(--text); min-height:40px; cursor:pointer}
+
 .icon-btn{flex:0 0 auto; border:1px solid var(--border); background:var(--surface); color:var(--text);
   border-radius:999px; width:44px; height:44px; font-size:1.25rem; cursor:pointer; box-shadow:var(--shadow)}
 .icon-btn:active{transform:scale(.96)}
@@ -58,6 +59,10 @@ h3{font-size:.95rem; margin:0}
 .team{text-align:center; padding:12px 8px; border-radius:12px; border:1px solid var(--border)}
 .team.nous{background:var(--nous-bg)} .team.eux{background:var(--eux-bg)}
 .team .name{font-weight:700; font-size:1.05rem}
+input.team-name{display:block; width:100%; max-width:100%; margin:0 auto 2px; padding:6px 8px; text-align:center;
+  font:inherit; font-weight:700; font-size:1.05rem; color:inherit; background:transparent; border:1.5px dashed var(--border);
+  border-radius:10px; cursor:text}
+input.team-name:focus{outline:2px solid var(--primary); outline-offset:1px; background:var(--surface)}
 .team .score{font-size:2rem; font-weight:800; line-height:1.15}
 .team .meta{font-size:.78rem; color:var(--muted)}
 .vs{font-weight:700; color:var(--muted); text-align:center}
@@ -170,14 +175,14 @@ dialog input[type="radio"]{width:20px; height:20px; accent-color:var(--primary)}
   <section class="card" aria-label="Score">
     <div class="scoreboard">
       <div class="team nous">
-        <div class="name">Nous</div>
+        <input type="text" class="name team-name" id="teamNameNous" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Nom de l'équipe 1">
         <div class="score" id="scoreNous">0</div>
         <div class="progress"><i id="barNous" style="width:0%"></i></div>
         <div class="meta" id="metaNous">0 % de l’objectif</div>
       </div>
       <div class="vs">vs</div>
       <div class="team eux">
-        <div class="name">Eux</div>
+        <input type="text" class="name team-name" id="teamNameEux" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Nom de l'équipe 2">
         <div class="score" id="scoreEux">0</div>
         <div class="progress"><i id="barEux" style="width:0%"></i></div>
         <div class="meta" id="metaEux">0 % de l’objectif</div>
@@ -195,8 +200,8 @@ dialog input[type="radio"]{width:20px; height:20px; accent-color:var(--primary)}
     <fieldset>
       <legend>Qui a distribué ? <span aria-hidden="true">*</span></legend>
       <div class="segmented" role="group" aria-label="Distributeur">
-        <button type="button" class="seg-btn nous" id="dealerNous" aria-pressed="false">Nous</button>
-        <button type="button" class="seg-btn eux" id="dealerEux" aria-pressed="false">Eux</button>
+        <button type="button" class="seg-btn nous" id="dealerNous" aria-pressed="false"><span id="dealerNousName">Nous</span></button>
+        <button type="button" class="seg-btn eux" id="dealerEux" aria-pressed="false"><span id="dealerEuxName">Eux</span></button>
       </div>
       <p class="hint">Obligatoire — une seule équipe.</p>
     </fieldset>
@@ -204,12 +209,12 @@ dialog input[type="radio"]{width:20px; height:20px; accent-color:var(--primary)}
     <fieldset>
       <legend>Points des plis (sur 162)</legend>
       <div class="points-grid">
-        <div><label for="pointsNous">Nous</label><input type="number" id="pointsNous" inputmode="numeric" min="0" max="252" placeholder="—" autocomplete="off"></div>
-        <div><label for="pointsEux">Eux</label><input type="number" id="pointsEux" inputmode="numeric" min="0" max="252" placeholder="—" autocomplete="off"></div>
+        <div><label for="pointsNous" id="pointsLabelNous">Nous</label><input type="number" id="pointsNous" inputmode="numeric" min="0" max="252" placeholder="—" autocomplete="off"></div>
+        <div><label for="pointsEux" id="pointsLabelEux">Eux</label><input type="number" id="pointsEux" inputmode="numeric" min="0" max="252" placeholder="—" autocomplete="off"></div>
       </div>
       <div class="row-actions">
-        <button type="button" class="btn" id="capotNous">Capot Nous<br><small>252 / 0</small></button>
-        <button type="button" class="btn" id="capotEux">Capot Eux<br><small>0 / 252</small></button>
+        <button type="button" class="btn" id="capotNous">Capot <span id="capotNousName">Nous</span><br><small>252 / 0</small></button>
+        <button type="button" class="btn" id="capotEux">Capot <span id="capotEuxName">Eux</span><br><small>0 / 252</small></button>
       </div>
       <p class="hint">Saisir les points d’une équipe remplit automatiquement l’autre (162 − saisie).</p>
     </fieldset>
@@ -217,12 +222,12 @@ dialog input[type="radio"]{width:20px; height:20px; accent-color:var(--primary)}
     <fieldset>
       <legend>Annonces</legend>
       <table class="announce" aria-label="Annonces par équipe">
-        <thead><tr><th>Annonce</th><th class="col-nous">Nous</th><th class="col-eux">Eux</th></tr></thead>
+        <thead><tr><th>Annonce</th><th class="col-nous" id="annHeaderNous">Nous</th><th class="col-eux" id="annHeaderEux">Eux</th></tr></thead>
         <tbody id="announceBody"><!-- généré par JS --></tbody>
       </table>
       <div class="annonce-totals">
-        <div><span>Annonces Nous</span><strong id="totalAnnNous">0</strong></div>
-        <div><span>Annonces Eux</span><strong id="totalAnnEux">0</strong></div>
+        <div><span>Annonces <span id="totalAnnNousName">Nous</span></span><strong id="totalAnnNous">0</strong></div>
+        <div><span>Annonces <span id="totalAnnEuxName">Eux</span></span><strong id="totalAnnEux">0</strong></div>
       </div>
       <p class="hint">Belote, carré de 9 et carré de valets : une seule équipe peut les cocher. Les nombres peuvent être saisis des deux côtés.</p>
     </fieldset>
@@ -279,8 +284,45 @@ const ANNUNCES = [
   { key:"carreValets", label:"Carré de valets",              points:200, type:"bool" },
 ];
 const TEAMS = ["nous", "eux"];
-const teamName = t => t === "nous" ? "Nous" : "Eux";
+const TEAM_NAMES_KEY = "beloteScore.teamNames.v1";
+const teamNames = loadTeamNames();
+function teamName(t) { return t === "nous" ? teamNames.nous : teamNames.eux; }
 const otherTeam = t => t === "nous" ? "eux" : "nous";
+
+function loadTeamNames() {
+  try {
+    const p = JSON.parse(localStorage.getItem(TEAM_NAMES_KEY));
+    if (p && typeof p.nous === "string" && typeof p.eux === "string") return { nous: p.nous || "Nous", eux: p.eux || "Eux" };
+  } catch(e) {}
+  return { nous: "Nous", eux: "Eux" };
+}
+function saveTeamNames() {
+  try { localStorage.setItem(TEAM_NAMES_KEY, JSON.stringify(teamNames)); } catch(e) {}
+}
+function updateTeamNames() {
+  teamNames.nous = document.getElementById("teamNameNous").value.trim() || "Nous";
+  teamNames.eux = document.getElementById("teamNameEux").value.trim() || "Eux";
+  saveTeamNames();
+  document.getElementById("dealerNousName").textContent = teamNames.nous;
+  document.getElementById("dealerEuxName").textContent = teamNames.eux;
+  document.getElementById("pointsLabelNous").textContent = teamNames.nous;
+  document.getElementById("pointsLabelEux").textContent = teamNames.eux;
+  document.getElementById("capotNousName").textContent = teamNames.nous;
+  document.getElementById("capotEuxName").textContent = teamNames.eux;
+  document.getElementById("annHeaderNous").textContent = teamNames.nous;
+  document.getElementById("annHeaderEux").textContent = teamNames.eux;
+  document.getElementById("totalAnnNousName").textContent = teamNames.nous;
+  document.getElementById("totalAnnEuxName").textContent = teamNames.eux;
+  announceBody.querySelectorAll("input[data-team], button[data-team]").forEach(el => {
+    const def = ANNUNCES.find(a => a.key === el.dataset.key);
+    const team = el.dataset.team;
+    const prefix = el.textContent === "−" ? "Diminuer " : el.textContent === "+" ? "Augmenter " : null;
+    el.setAttribute("aria-label", prefix ? `${prefix}${def.label} ${teamName(team)}` : `${def.label} ${teamName(team)}`);
+  });
+  render();
+}
+document.getElementById("teamNameNous").addEventListener("change", updateTeamNames);
+document.getElementById("teamNameEux").addEventListener("change", updateTeamNames);
 
 let state = loadState(); // { objective, deals: [] }
 let dealer = null;       // "nous" | "eux" | null
@@ -346,11 +388,11 @@ for (const def of ANNUNCES) {
       td.appendChild(b);
     } else {
       const wrap = document.createElement("span"); wrap.className = "stepper";
-      const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label", `Diminuer ${def.label} ${teamName(team)}`);
+      const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.dataset.team = team; minus.setAttribute("aria-label", `Diminuer ${def.label} ${teamName(team)}`);
       const input = document.createElement("input");
       input.type = "number"; input.inputmode = "numeric"; input.min = "0"; input.max = "20"; input.value = "0";
       input.dataset.team = team; input.dataset.key = def.key; input.setAttribute("aria-label", `${def.label} ${teamName(team)}`);
-      const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", `Augmenter ${def.label} ${teamName(team)}`);
+      const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.dataset.team = team; plus.setAttribute("aria-label", `Augmenter ${def.label} ${teamName(team)}`);
       const set = v => { form.annonces[team][def.key] = Math.max(0, Math.min(20, parseInt(v,10) || 0)); input.value = form.annonces[team][def.key]; updateAnnonceTotals(); };
       minus.addEventListener("click", () => set(form.annonces[team][def.key] - 1));
       plus.addEventListener("click", () => set(form.annonces[team][def.key] + 1));
@@ -519,7 +561,7 @@ document.getElementById("objectiveSelect").addEventListener("change", e => {
 /* ---------- Soumission ---------- */
 document.getElementById("dealForm").addEventListener("submit", e => {
   e.preventDefault(); hideError();
-  if (!dealer) return showError("Indiquez qui a distribué (Nous ou Eux).");
+  if (!dealer) return showError(`Indiquez qui a distribué (${teamName("nous")} ou ${teamName("eux")}).`);
   const pn = parseInt(ptsNous.value, 10), pe = parseInt(ptsEux.value, 10);
   if (ptsNous.value.trim() === "" || ptsEux.value.trim() === "" || Number.isNaN(pn) || Number.isNaN(pe))
     return showError("Saisissez les points des deux équipes.");
@@ -560,7 +602,12 @@ document.getElementById("confirmNewGame").addEventListener("click", () => {
 });
 dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 
-applyTheme(); renderAnnonces(); render();
+applyTheme();
+document.getElementById("teamNameNous").value = teamNames.nous;
+document.getElementById("teamNameEux").value = teamNames.eux;
+updateTeamNames();
+renderAnnonces();
+render();
 </script>
 </body>
 </html>
